@@ -31,8 +31,10 @@ npm run dev                  # http://localhost:3000 — edit trips at /admin
 
 - **Web:** Vercel deploys `main` to production and every pull request to a preview URL.
   Environment variables are set in the Vercel project (everything in `.env.example` except `SUPABASE_DB_URL`).
-- **Keep-alive:** Vercel Cron calls `/api/health` daily (`vercel.json`), because Supabase's free plan
-  pauses projects after a week without activity.
+- **Keep-alive:** Supabase's free plan pauses projects it judges inactive for a week, and a daily
+  ping alone was not enough. `.github/workflows/keepalive.yml` runs every 4 hours: it calls `/api/health`,
+  queries the database directly, and keeps the scheduled workflows from being switched off after 60
+  days without commits. Vercel Cron still calls `/api/health` daily too (`vercel.json`).
 - **CI:** `.github/workflows/ci.yml` runs lint, type-check, tests and build on every PR, for both the
   web app and the iOS app.
 - **Skipped deploys:** `ignoreCommand` in `vercel.json` skips the web deploy when a commit only changes `mobile/`.
